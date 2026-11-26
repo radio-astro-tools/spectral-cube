@@ -6,6 +6,19 @@
 - Normalize negative start indices when slicing a WCS with a known shape,
   preserving spectral coordinates for slices such as ``spectrum[-20:]``. #523
 
+- Python 3.11 or later is now required. #1032
+
+- Fixed ``wcs_utils.drop_axis`` discarding the projection parameters (``PV``)
+  of the remaining axes, which could result in incorrect celestial
+  coordinates, for example for moment maps of cubes with a ``SIN``
+  projection.
+
+- Deprecated ``add_stokes_axis_to_wcs``, ``wcs_swapaxes``, ``axis_names`` and
+  ``reindex_wcs`` in ``wcs_utils``. These still work but emit a deprecation
+  warning, and the equivalent functionality in astropy should be used instead:
+  ``astropy.wcs.utils.add_stokes_axis_to_wcs``, ``WCS.swapaxes``,
+  ``WCS.axis_type_names`` and ``WCS.sub``.
+
 0.7.0 (2026-10-06)
 ------------------
 
