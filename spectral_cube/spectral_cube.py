@@ -80,6 +80,15 @@ except ImportError:
 
 warnings.filterwarnings('ignore', category=wcs.FITSFixedWarning, append=True)
 
+
+def _median_filter(*args, **kwargs):
+    # The public scipy.ndimage.median_filter cannot be pickled with the
+    # development version of scipy 2.0, which is needed to pass it to parallel
+    # workers, so we wrap it in a function defined in this module, which can
+    # be pickled.
+    return ndimage.median_filter(*args, **kwargs)
+
+
 SIGMA2FWHM = 2. * np.sqrt(2. * np.log(2.))
 
 # convenience structures to keep track of the reversed index
@@ -2811,7 +2820,7 @@ class BaseSpectralCube(BaseNDClass, MaskableArrayMixinClass,
 
     @parallel_docstring
     def spatial_smooth_median(self, ksize, update_function=None, raise_error_jybm=True,
-                              filter=ndimage.median_filter, **kwargs):
+                              filter=_median_filter, **kwargs):
         """
         Smooth the image in each spatial-spatial plane of the cube using a median filter.
 
@@ -2935,7 +2944,7 @@ class BaseSpectralCube(BaseNDClass, MaskableArrayMixinClass,
                                use_memmap=True,
                                verbose=0,
                                num_cores=None,
-                               filter=ndimage.median_filter,
+                               filter=_median_filter,
                                **kwargs):
         """
         Smooth the cube along the spectral dimension
@@ -3408,6 +3417,7 @@ class BaseSpectralCube(BaseNDClass, MaskableArrayMixinClass,
         ----------
         spectral_grid : array
             An array of the spectral positions to regrid onto
+            A single output channel uses the magnitude of the input channel spacing.
         suppress_smooth_warning : bool
             If disabled, a warning will be raised when interpolating onto a
             grid that does not nyquist sample the existing grid.  Disable this
@@ -3430,7 +3440,8 @@ class BaseSpectralCube(BaseNDClass, MaskableArrayMixinClass,
         inaxis = self.spectral_axis.to(spectral_grid.unit)
 
         indiff = np.mean(np.diff(inaxis))
-        outdiff = np.mean(np.diff(spectral_grid))
+        outdiff = (np.mean(np.diff(spectral_grid)) if spectral_grid.size > 1
+                   else abs(indiff))
 
         # account for reversed axes
         if outdiff < 0:
