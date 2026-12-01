@@ -37,9 +37,16 @@ class LowerDimensionalObject(u.Quantity, BaseNDClass, HeaderMixinClass):
         """
         # FORCE finalization to hack around https://github.com/astropy/astropy/issues/14514#issuecomment-1463935711
         try:
-            return super(LowerDimensionalObject, self)._new_view(obj=obj, unit=unit, finalize=True, **kwargs)
+            new = super(LowerDimensionalObject, self)._new_view(obj=obj, unit=unit, finalize=True, **kwargs)
         except TypeError:
-            return super(LowerDimensionalObject, self)._new_view(obj=obj, unit=unit, **kwargs)
+            new = super(LowerDimensionalObject, self)._new_view(obj=obj, unit=unit, **kwargs)
+
+        if new.ndim == 0:
+            # A scalar (e.g. from ``.max()``) is not a projection, slice or
+            # spectrum, so return a plain Quantity
+            return new.view(u.Quantity)
+
+        return new
 
     @property
     def hdu(self):

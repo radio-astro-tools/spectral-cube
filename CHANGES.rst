@@ -1,6 +1,10 @@
 0.7.1 (unreleased)
 ------------------
 
+- Reducing a ``Projection`` or ``Slice`` to a scalar, e.g. with ``.max()``
+  or ``.mean()``, now returns a ``Quantity`` instead of a zero-dimensional
+  ``Projection`` or ``Slice``. #837
+
 - Normalize negative start indices when slicing a WCS with a known shape,
   preserving spectral coordinates for slices such as ``spectrum[-20:]``. #523
 
