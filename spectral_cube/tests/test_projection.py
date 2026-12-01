@@ -59,6 +59,22 @@ def test_slices_of_projections_not_projections(LDO, data):
     assert not isinstance(p[0], LDO)
 
 @pytest.mark.parametrize(('LDO', 'data'),
+                         list(zip(LDOs, data_two)))
+@pytest.mark.parametrize('method', ('min', 'max', 'mean', 'sum', 'std'))
+def test_reductions_not_ldos(LDO, data, method):
+    # reducing to a scalar should give a Quantity, not a projection,
+    # slice or spectrum (regression test for #837)
+    p = LDO(data, copy=False)
+
+    result = getattr(p, method)()
+    assert type(result) is u.Quantity
+    assert result.unit == data.unit
+
+    result = getattr(np, method)(p)
+    assert type(result) is u.Quantity
+    assert result.unit == data.unit
+
+@pytest.mark.parametrize(('LDO', 'data'),
                          list(zip(LDOs_2d, data_twelve_2d)))
 def test_copy_false(LDO, data):
     # copy the data so we can manipulate inplace without affecting other tests
