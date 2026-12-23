@@ -3235,7 +3235,8 @@ class BaseSpectralCube(BaseNDClass, MaskableArrayMixinClass,
         # 'images' is a generator
         # the boolean check will skip the function for bad spectra
         images = ((data[ii,:,:],
-                   self.mask.include(view=(ii, slice(None), slice(None))),
+                   self.mask.include(view=(ii, slice(None), slice(None)))
+                   if self.mask is not None else self.size > 0,
                    ii,
                    )
                   for ii in range(shape[0]))
@@ -3307,7 +3308,8 @@ class BaseSpectralCube(BaseNDClass, MaskableArrayMixinClass,
         # the boolean check will skip the function for bad spectra
         # TODO: should spatial good/bad be cached?
         spectra = ((data[:,jj,ii],
-                    self.mask.include(view=(slice(None), jj, ii)),
+                    self.mask.include(view=(slice(None), jj, ii))
+                    if self.mask is not None else self.size > 0,
                     ii, jj,
                    )
                    for jj in range(shape[1])
