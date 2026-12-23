@@ -201,6 +201,27 @@ def test_restore_huge_flag(data_vda_jybeam_lower, use_dask):
 
 
 
+@pytest.mark.parametrize("method, shape", [
+    ("apply_function_parallel_spatial", (2, 3, 4)),
+    ("apply_function_parallel_spectral", (2, 3, 4)),
+    ("apply_function_parallel_spatial", (2, 0, 4)),
+    ("apply_function_parallel_spectral", (0, 3, 4)),
+])
+def test_parallel_function_without_mask(data_vda, method, shape):
+    template, _ = cube_and_raw(data_vda, use_dask=False)
+    data = np.arange(np.prod(shape), dtype=float).reshape(shape) * u.K
+    cube = SpectralCube(data, template.wcs)
+
+    def negate(values):
+        assert values.size  # Empty planes and spectra are skipped.
+        return -values
+
+    result = getattr(cube, method)(negate, parallel=False, use_memmap=False)
+
+    assert_quantity_allclose(result.unmasked_data[:], -data)
+    assert result.mask is None
+
+
 def test_regression_971(data_vda, use_dask, joblib_backend):
     """
     Issue 971: ensure joblib does not use huge flag
